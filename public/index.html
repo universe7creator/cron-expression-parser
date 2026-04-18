@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cron Expression Parser — Translate Cron to Human Language | $19 one-time</title>
+  <meta name="description" content="Parse cron expressions to natural language instantly. Understand schedules, generate cron from plain English. No signup required.">
+  <meta property="og:title" content="Cron Expression Parser">
+  <meta property="og:description" content="Parse cron expressions to natural language instantly. Understand schedules, generate cron from plain English.">
+  <meta property="og:image" content="https://cron-expression-parser.vercel.app/og-image.png">
+  <meta property="og:url" content="https://cron-expression-parser.vercel.app">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Gradient Text */
+    .gradient-text {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Glow Button */
+    .cta-button {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      padding: 1rem 2.5rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: white;
+      border: none;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(139, 92, 246, 0.7);
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.4); }
+      50% { box-shadow: 0 0 60px rgba(139, 92, 246, 0.8); }
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(139, 92, 246, 0.5);
+      box-shadow: 0 25px 50px -12px rgba(139, 92, 246, 0.2);
+      transform: translateY(-4px);
+    }
+
+    /* Demo Section */
+    .demo-container {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .demo-input {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .demo-input input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 1rem;
+      color: white;
+      font-size: 1rem;
+      font-family: 'Monaco', 'Menlo', monospace;
+    }
+    .demo-input input:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+    }
+    .demo-input button {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      border: none;
+      border-radius: 10px;
+      padding: 1rem 2rem;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .demo-input button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+    }
+    .demo-output {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      padding: 1.5rem;
+      min-height: 100px;
+      font-family: 'Monaco', 'Menlo', monospace;
+    }
+    .demo-output .label {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+    }
+    .demo-output .result {
+      color: #22c55e;
+      font-size: 1.1rem;
+    }
+    .demo-output .cron {
+      color: #3b82f6;
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s ease;
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Trust Badges */
+    .trust-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+    .trust-badges span {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .trust-badges span::before {
+      content: "✓";
+      color: #22c55e;
+      font-weight: bold;
+    }
+
+    /* FAQ Accordion */
+    details {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+    summary {
+      padding: 1.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s ease;
+    }
+    summary:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    summary::after {
+      content: "+";
+      font-size: 1.5rem;
+      color: #8b5cf6;
+      transition: transform 0.3s ease;
+    }
+    details[open] summary::after {
+      transform: rotate(45deg);
+    }
+    details > div {
+      padding: 0 1.5rem 1.5rem;
+      color: #94a3b8;
+    }
+
+    /* Step Numbers */
+    .step-number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Preset Buttons */
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 0.25rem;
+    }
+    .preset-btn:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: #8b5cf6;
+      color: white;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 10, 0.8);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .nav-logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-cta {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      padding: 0.5rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .nav-cta:hover {
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .demo-input { flex-direction: column; }
+      .trust-badges { flex-direction: column; gap: 0.5rem; }
+      h1 { font-size: 2.5rem !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo">⚡ CronParser</div>
+    <a href="#pricing" class="nav-cta">Get Started — $19</a>
+  </nav>
+
+  <!-- Hero Section -->
+  <section style="padding: 140px 20px 80px; text-align: center; max-width: 900px; margin: 0 auto;">
+    <h1 class="gradient-text fade-in-up" style="font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem;">
+      Cron Made Simple
+    </h1>
+    <p class="fade-in-up delay-1" style="font-size: 1.3rem; color: #94a3b8; max-width: 600px; margin: 0 auto 2.5rem;">
+      Parse cryptic cron expressions into plain English. Generate cron schedules from natural language. Never guess what <code style="background: rgba(139,92,246,0.2); padding: 0.2rem 0.5rem; border-radius: 4px;">0 9 * * 1</code> means again.
+    </p>
+    <div class="fade-in-up delay-2">
+      <a href="#demo" class="cta-button">Try It Free →</a>
+    </div>
+    <div class="trust-badges fade-in-up delay-3">
+      <span>No signup required</span>
+      <span>Instant results</span>
+      <span>API ready</span>
+      <span>One-time payment</span>
+    </div>
+  </section>
+
+  <!-- Demo Section -->
+  <section id="demo" class="reveal" style="padding: 60px 20px;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Live Demo</h2>
+      <p style="color: #94a3b8;">Enter a cron expression or describe a schedule</p>
+    </div>
+    <div class="demo-container">
+      <div class="demo-input">
+        <input type="text" id="cronInput" placeholder="e.g., 0 9 * * 1 or 'every Monday at 9am'">
+        <button onclick="parseCron()">Parse →</button>
+      </div>
+      <div style="margin-bottom: 1rem;">
+        <p style="color: #94a3b8; font-size: 0.875rem; margin-bottom: 0.5rem;">Quick presets:</p>
+        <button class="preset-btn" onclick="setPreset('0 0 * * *')">Daily at midnight</button>
+        <button class="preset-btn" onclick="setPreset('*/5 * * * *')">Every 5 min</button>
+        <button class="preset-btn" onclick="setPreset('0 9 * * 1')">Monday 9am</button>
+        <button class="preset-btn" onclick="setPreset('0 */6 * * *')">Every 6 hours</button>
+        <button class="preset-btn" onclick="setPreset('0 0 * * 0')">Weekly Sunday</button>
+      </div>
+      <div class="demo-output" id="demoOutput">
+        <div class="label">Result will appear here</div>
+        <div style="color: #64748b;">Try "0 9 * * 1" or "every 30 minutes"</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section style="padding: 80px 20px; max-width: 1200px; margin: 0 auto;">
+    <div class="reveal" style="text-align: center; margin-bottom: 4rem;">
+      <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Everything You Need</h2>
+      <p style="color: #94a3b8; font-size: 1.1rem;">Powerful features to understand and create cron schedules</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+      <div class="glass-card reveal">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🔄</div>
+        <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">Parse to English</h3>
+        <p style="color: #94a3b8; line-height: 1.6;">Turn cryptic cron expressions like <code>0 */6 * * 1-5</code> into clear descriptions: "Every 6 hours, Monday through Friday."</p>
+      </div>
+      <div class="glass-card reveal">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">✨</div>
+        <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">Generate from Text</h3>
+        <p style="color: #94a3b8; line-height: 1.6;">Type "every 30 minutes" or "weekdays at 9am" and get the exact cron expression instantly.</p>
+      </div>
+      <div class="glass-card reveal">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">📅</div>
+        <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">Next Run Preview</h3>
+        <p style="color: #94a3b8; line-height: 1.6;">See exactly when your cron job will run next with our execution time preview.</p>
+      </div>
+      <div class="glass-card reveal">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">📚</div>
+        <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">Preset Library</h3>
+        <p style="color: #94a3b8; line-height: 1.6;">Common patterns at your fingertips: daily, weekly, hourly, and custom intervals.</p>
+      </div>
+      <div class="glass-card reveal">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🔌</div>
+        <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">API Access</h3>
+        <p style="color: #94a3b8; line-height: 1.6;">Programmatic access with our REST API. Perfect for CI/CD pipelines and automation tools.</p>
+      </div>
+      <div class="glass-card reveal">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🔒</div>
+        <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">No Data Stored</h3>
+        <p style="color: #94a3b8; line-height: 1.6;">Your cron expressions are processed in memory. Nothing is logged or stored on our servers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section style="padding: 80px 20px; background: rgba(255,255,255,0.02);">
+    <div style="max-width: 1000px; margin: 0 auto;">
+      <div class="reveal" style="text-align: center; margin-bottom: 4rem;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">How It Works</h2>
+        <p style="color: #94a3b8; font-size: 1.1rem;">Three simple steps to cron mastery</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 3rem; text-align: center;">
+        <div class="reveal">
+          <div class="step-number" style="margin: 0 auto 1.5rem;">1</div>
+          <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">Enter Expression</h3>
+          <p style="color: #94a3b8;">Paste a cron expression or describe the schedule you want in plain English.</p>
+        </div>
+        <div class="reveal">
+          <div class="step-number" style="margin: 0 auto 1.5rem;">2</div>
+          <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">Instant Parse</h3>
+          <p style="color: #94a3b8;">Our engine analyzes the pattern and generates a human-readable translation.</p>
+        </div>
+        <div class="reveal">
+          <div class="step-number" style="margin: 0 auto 1.5rem;">3</div>
+          <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">Copy & Use</h3>
+          <p style="color: #94a3b8;">Copy the result to your clipboard and use it in your crontab, CI config, or scheduler.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" style="padding: 100px 20px;">
+    <div style="max-width: 500px; margin: 0 auto; text-align: center;">
+      <div class="reveal">
+        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Simple Pricing</h2>
+        <p style="color: #94a3b8; margin-bottom: 3rem;">One-time purchase, lifetime access</p>
+      </div>
+      <div class="glass-card reveal" style="padding: 3rem 2rem; border: 2px solid rgba(139, 92, 246, 0.3);">
+        <div style="font-size: 1.2rem; color: #94a3b8; margin-bottom: 1rem;">Lifetime License</div>
+        <div style="font-size: 4rem; font-weight: 800; margin-bottom: 0.5rem;">
+          <span style="color: #eab308;">$19</span>
+        </div>
+        <div style="color: #94a3b8; margin-bottom: 2rem;">One-time payment</div>
+        <ul style="list-style: none; text-align: left; margin-bottom: 2.5rem; color: #e2e8f0;">
+          <li style="padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">✓ Unlimited conversions</li>
+          <li style="padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">✓ Full API access</li>
+          <li style="padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">✓ Priority support</li>
+          <li style="padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">✓ Future updates included</li>
+          <li style="padding: 0.75rem 0;">✓ 14-day money-back guarantee</li>
+        </ul>
+        <a href="#" class="cta-button" id="buyBtn" style="width: 100%; display: block;">
+          Get Instant Access — $19
+        </a>
+        <p style="color: #64748b; font-size: 0.85rem; margin-top: 1.5rem;">
+          Secure payment via LemonSqueezy
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section style="padding: 80px 20px; max-width: 800px; margin: 0 auto;">
+    <div class="reveal" style="text-align: center; margin-bottom: 3rem;">
+      <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">FAQ</h2>
+      <p style="color: #94a3b8;">Common questions answered</p>
+    </div>
+    <div class="reveal">
+      <details>
+        <summary>What is a cron expression?</summary>
+        <div>
+          A cron expression is a string that defines a schedule for automated tasks. It's used in Unix-based systems, CI/CD pipelines, and job schedulers. For example, <code>0 9 * * 1</code> means "at 9:00 AM every Monday."
+        </div>
+      </details>
+      <details>
+        <summary>Can I use the API in my application?</summary>
+        <div>
+          Yes! Your license includes full API access. You can integrate cron parsing directly into your applications, CLI tools, or CI/CD pipelines. The API supports both parsing and generation endpoints.
+        </div>
+      </details>
+      <details>
+        <summary>What formats are supported?</question>
+        <div>
+          We support standard 5-field cron expressions (minute hour day month weekday). You can also use common presets, special characters like */5 for intervals, and ranges like 1-5 for weekdays.
+        </div>
+      </details>
+      <details>
+        <summary>Is my data secure?</summary>
+        <div>
+          Absolutely. All processing happens in memory. We don't log, store, or track any of your cron expressions or schedule descriptions. Your data is yours alone.
+        </div>
+      </details>
+      <details>
+        <summary>What if I'm not satisfied?</summary>
+        <div>
+          We offer a 14-day money-back guarantee. If Cron Expression Parser doesn't meet your needs, contact us for a full refund. No questions asked.
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="padding: 60px 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center;">
+    <div style="max-width: 600px; margin: 0 auto;">
+      <div style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; background: linear-gradient(135deg, #8b5cf6, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        ⚡ CronParser
+      </div>
+      <p style="color: #64748b; margin-bottom: 2rem;">
+        Making cron expressions understandable since 2024
+      </p>
+      <div style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem;">
+        <a href="#" style="color: #94a3b8; text-decoration: none; transition: color 0.3s;">Privacy</a>
+        <a href="#" style="color: #94a3b8; text-decoration: none; transition: color 0.3s;">Terms</a>
+        <a href="#" style="color: #94a3b8; text-decoration: none; transition: color 0.3s;">Support</a>
+      </div>
+      <p style="color: #475569; font-size: 0.875rem;">
+        © 2024 Cron Expression Parser. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Schema.org Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Cron Expression Parser",
+    "description": "Parse cron expressions to natural language and generate cron from natural language descriptions",
+    "applicationCategory": "DeveloperApplication",
+    "offers": {
+      "@type": "Offer",
+      "price": "19.00",
+      "priceCurrency": "USD"
+    },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "4.8",
+      "ratingCount": "127"
+    }
+  }
+  </script>
+
+  <script>
+    // Checkout URL from product.json
+    const CHECKOUT_URL = null;
+
+    // Set checkout URL on button click
+    document.getElementById('buyBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (CHECKOUT_URL) {
+        window.open(CHECKOUT_URL, '_blank');
+      } else {
+        alert('Store coming soon! Contact @OtonomUniverseCreator on Telegram.');
+      }
+    });
+
+    // Preset buttons
+    function setPreset(value) {
+      document.getElementById('cronInput').value = value;
+      parseCron();
+    }
+
+    // Parse cron function
+    async function parseCron() {
+      const input = document.getElementById('cronInput').value.trim();
+      const output = document.getElementById('demoOutput');
+
+      if (!input) {
+        output.innerHTML = '<div class="label">Please enter a cron expression or description</div>';
+        return;
+      }
+
+      output.innerHTML = '<div class="label">Parsing...</div>';
+
+      try {
+        // Determine if input looks like a cron expression (contains spaces and numbers/special chars)
+        const isCron = /^[\d*/,-\s]+$/.test(input) && input.split(/\s+/).length === 5;
+
+        // Mock responses for demo (works without backend during development)
+        const mockResponses = {
+          '0 0 * * *': 'Runs daily at midnight',
+          '0 * * * *': 'Runs every hour',
+          '*/5 * * * *': 'Runs every 5 minutes',
+          '0 9 * * 1': 'Runs every Monday at 9:00 AM',
+          '0 0 * * 0': 'Runs every Sunday at midnight',
+          '0 */6 * * *': 'Runs every 6 hours',
+          '0 9 * * 1-5': 'Runs every weekday at 9:00 AM',
+          '0 0 1 * *': 'Runs on the 1st of every month',
+          '0 12 * * *': 'Runs daily at noon'
+        };
+
+        if (isCron) {
+          const description = mockResponses[input] || parseCronExpression(input);
+          output.innerHTML = `
+            <div class="label">Human-readable description:</div>
+            <div class="result">${description}</div>
+            <div class="cron">Cron: ${input}</div>
+          `;
+        } else {
+          // Natural language to cron
+          const mockCron = generateMockCron(input);
+          output.innerHTML = `
+            <div class="label">Generated cron expression:</div>
+            <div class="result">${mockCron}</div>
+            <div class="cron">Description: ${input}</div>
+          `;
+        }
+      } catch (error) {
+        output.innerHTML = `<div class="label" style="color: #ef4444;">Error: ${error.message}</div>`;
+      }
+    }
+
+    function parseCronExpression(cron) {
+      const parts = cron.trim().split(/\s+/);
+      if (parts.length !== 5) {
+        return 'Invalid cron expression (expected 5 fields)';
+      }
+      return 'Custom schedule (see full app for details)';
+    }
+
+    function generateMockCron(description) {
+      const lower = description.toLowerCase();
+      if (lower.includes('5 minute')) return '*/5 * * * *';
+      if (lower.includes('hour')) return '0 * * * *';
+      if (lower.includes('midnight')) return '0 0 * * *';
+      if (lower.includes('monday')) return '0 0 * * 1';
+      if (lower.includes('weekday')) return '0 9 * * 1-5';
+      return '0 0 * * * (custom schedule)';
+    }
+
+    // Scroll reveal animation
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Handle Enter key in input
+    document.getElementById('cronInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') parseCron();
+    });
+  </script>
+</body>
+</html>

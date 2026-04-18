@@ -1,0 +1,10 @@
+{
+  "name": "cron-expression-parser",
+  "version": "1.0.0",
+  "description": "Parse cron expressions to natural language and generate cron from natural language",
+  "scripts": {
+    "deploy": "vercel --yes --prod"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
