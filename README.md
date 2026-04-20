@@ -38,4 +38,6 @@ Translate cron gibberish into normal language before someone ships `0 0 1 * *` a
 
 ## Pricing
 
+**Checkout Status:** Checkout link isn't live yet. The public demo works now; LemonSqueezy activation is still pending.
+
 $19 planned one-time purchase. Public demo is already live for evaluation.
