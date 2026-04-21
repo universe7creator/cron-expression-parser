@@ -3,10 +3,10 @@
   "slug": "cron-expression-parser",
   "description": "Parse cron expressions to natural language and generate cron from natural language descriptions",
   "price": "$19",
-  "status": "building",
-  "vercel_url": "",
-  "checkout_url": "",
-  "lemon_checkout_url": "",
+  "status": "live",
+  "vercel_url": "https://cron-expression-parser.vercel.app",
+  "checkout_url": "https://profitbridge.lemonsqueezy.com/checkout/buy/8958f3b5-a4bb-40de-b5df-31932317fb01",
+  "lemon_checkout_url": "https://profitbridge.lemonsqueezy.com/checkout/buy/8958f3b5-a4bb-40de-b5df-31932317fb01",
   "features": [
     "Parse cron to natural language",
     "Generate cron from natural language",
@@ -14,7 +14,14 @@
     "Common presets library",
     "Copy to clipboard"
   ],
-  "tech_stack": ["HTML", "Tailwind CSS", "Vanilla JS", "Vercel Serverless"],
+  "tech_stack": [
+    "HTML",
+    "Tailwind CSS",
+    "Vanilla JS",
+    "Vercel Serverless"
+  ],
   "created_at": "2026-04-18",
-  "version": "1.0.0"
+  "version": "1.0.0",
+  "deployed_at": "2026-04-18T14:55:19.955118+00:00",
+  "lemonsqueezy_checkout_url": "https://profitbridge.lemonsqueezy.com/checkout/buy/8958f3b5-a4bb-40de-b5df-31932317fb01"
 }
